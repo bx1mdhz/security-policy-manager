@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Acknowledgements — Security Policy Manager{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>Overdue acknowledgements ({{ overdue | length }})</h2>
+  {% if overdue %}
+  <ul>
+    {% for a in overdue %}
+    <li>{{ a.employee_name }} — {{ a.policy_code }} v{{ a.version }} (due {{ a.due_date }})</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>None overdue.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Pending acknowledgements ({{ pending | length }})</h2>
+  <form method="get" class="row">
+    <select name="employee_id">
+      <option value="">All employees</option>
+      {% for e in employees %}
+      <option value="{{ e.id }}" {% if employee_id == e.id %}selected{% endif %}>{{ e.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Filter</button>
+  </form>
+  <table>
+    <tr><th>Employee</th><th>Policy</th><th>Ver.</th><th>Due</th><th></th></tr>
+    {% for a in pending %}
+    <tr>
+      <td>{{ a.employee_name }}</td>
+      <td>{{ a.policy_code }} — {{ a.policy_title }}</td>
+      <td>v{{ a.version }}</td>
+      <td>{{ a.due_date or "-" }}</td>
+      <td>
+        <form action="{{ url_for('acknowledge_one') }}" method="post">
+          <input type="hidden" name="employee_id" value="{{ a.employee_id }}">
+          <input type="hidden" name="policy_id" value="{{ a.policy_id }}">
+          <input type="hidden" name="version" value="{{ a.version }}">
+          <button type="submit">Acknowledge</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">Nothing pending.</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+{% endblock %}

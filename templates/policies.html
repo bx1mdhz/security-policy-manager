@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Policies — Security Policy Manager{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>Policy library</h2>
+  {% if error %}<p class="warning">{{ error }}</p>{% endif %}
+  <form method="get" class="row">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for s in statuses %}
+      <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <select name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}
+      <option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Filter</button>
+  </form>
+  <table>
+    <tr><th>Code</th><th>Title</th><th>Category</th><th>Status</th><th>Ver.</th><th>Owner</th><th>Review date</th><th>Ack</th></tr>
+    {% for p in policies %}
+    {% set r = rates.get(p.id) %}
+    <tr>
+      <td><a href="{{ url_for('policy_detail', policy_id=p.id) }}">{{ p.code }}</a></td>
+      <td>{{ p.title }}</td>
+      <td>{{ p.category }}</td>
+      <td>{{ p.status }}</td>
+      <td>v{{ p.current_version }}</td>
+      <td>{{ p.owner }}</td>
+      <td>{{ p.review_date or "-" }}</td>
+      <td>{% if r %}{{ r[0] }}/{{ r[1] }} ({{ r[2] }}%){% else %}-{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="card">
+  <h2>Add a policy (draft, v1)</h2>
+  <form action="{{ url_for('policy_add') }}" method="post">
+    <p><label>Code <input name="code" required placeholder="POL-XXX-001"></label>
+    <label>Title <input name="title" required></label></p>
+    <p><label>Category
+      <select name="category">
+        {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+      </select></label>
+    <label>Owner <input name="owner" required></label></p>
+    <p><label>Review date <input name="review_date" type="date"></label></p>
+    <p><label>Content<br><textarea name="content" rows="8" cols="80" required></textarea></label></p>
+    <button type="submit">Create policy</button>
+  </form>
+</section>
+
+{% endblock %}

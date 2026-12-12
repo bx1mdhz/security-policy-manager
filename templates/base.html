@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Security Policy Manager{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <nav class="row">
+    <a class="btn" href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a class="btn" href="{{ url_for('policy_list') }}">Policies</a>
+    <a class="btn" href="{{ url_for('employee_list') }}">Employees</a>
+    <a class="btn" href="{{ url_for('acknowledgement_list') }}">Acknowledgements</a>
+    <a class="btn" href="{{ url_for('compliance_page') }}">Compliance</a>
+    <a class="btn" href="{{ url_for('exception_list') }}">Exceptions</a>
+    <a class="btn" href="{{ url_for('reports_page') }}">Reports</a>
+  </nav>
+  <h1>📋 Security Policy Manager <small>v1</small></h1>
+  <p class="warning"><strong>Governance tool for your own organisation.</strong>
+  Manage the security policies of <strong>your own company</strong> only.
+  All demo data is <strong>invented (DEMO)</strong> for the fictional
+  Atlas IT Services, Agadir — no real employees, no real personal data.</p>
+
+  {% block content %}{% endblock %}
+
+  <footer class="signature"><img src="{{ url_for('static', filename='signature.svg') }}" alt="Signature — KADIM Mohamed"><p>BY: KADIM Mohamed</p></footer>
+</main>
+</body>
+</html>

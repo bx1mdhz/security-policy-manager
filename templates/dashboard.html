@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Security Policy Manager{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>Dashboard — {{ today }}</h2>
+  <p>
+    <strong>Policies:</strong> {{ stats.total_policies }} &nbsp;·&nbsp;
+    <strong>Employees:</strong> {{ stats.total_employees }} &nbsp;·&nbsp;
+    <strong>Acknowledgements:</strong> {{ stats.ack_done }}/{{ stats.ack_total }} ({{ stats.ack_percent }}%) &nbsp;·&nbsp;
+    <strong>Exceptions:</strong> {{ stats.pending_exceptions }} pending, {{ stats.approved_exceptions }} approved
+  </p>
+  <p>By status:
+    {% for s, n in stats.by_status.items() | sort %}
+    <strong>{{ s }}</strong>: {{ n }}{% if not loop.last %} &nbsp;·&nbsp; {% endif %}
+    {% endfor %}
+  </p>
+  {% if stats.total_policies == 0 %}
+  <form action="{{ url_for('load_demo') }}" method="post">
+    <p>No data yet. Load the demo company (Atlas IT Services, Agadir) to explore:</p>
+    <button type="submit">Load demo data</button>
+  </form>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Framework coverage</h2>
+  {% for fw in stats.frameworks %}
+  {% set maxv = fw.total or 1 %}
+  <div class="bar-row">
+    <span class="bar-label">{{ fw.framework.name }}</span>
+    <div class="bar-track"><div class="bar-fill" style="width: {{ (fw.covered * 100 / maxv) | int }}%"></div></div>
+    <span class="bar-value">{{ fw.covered }}/{{ fw.total }} ({{ fw.percent }}%)</span>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <h2>Reviews due</h2>
+  {% if stats.due_reviews %}
+  <ul>
+    {% for p in stats.due_reviews %}
+    <li><a href="{{ url_for('policy_detail', policy_id=p.id) }}">{{ p.code }}</a> — {{ p.title }} (review date {{ p.review_date }})</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No policy review is overdue.</p>
+  {% endif %}
+  {% if stats.expiring_reviews %}
+  <p>Coming up (30 days):
+    {% for p in stats.expiring_reviews %}
+    <a href="{{ url_for('policy_detail', policy_id=p.id) }}">{{ p.code }}</a> ({{ p.review_date }}){% if not loop.last %}, {% endif %}
+    {% endfor %}
+  </p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Overdue acknowledgements ({{ stats.overdue_acks | length }})</h2>
+  {% if stats.overdue_acks %}
+  <ul>
+    {% for a in stats.overdue_acks %}
+    <li>{{ a.employee_name }} — {{ a.policy_code }} (due {{ a.due_date }})</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>None.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Exceptions expiring soon ({{ stats.expiring_exceptions | length }})</h2>
+  {% if stats.expiring_exceptions %}
+  <ul>
+    {% for e in stats.expiring_exceptions %}
+    <li>{{ e.employee_name }} — {{ e.policy_code }} (expires {{ e.expires_at }})</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>None.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

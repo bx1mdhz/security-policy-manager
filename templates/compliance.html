@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Compliance — Security Policy Manager{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>Compliance mapping</h2>
+  <p>Each control is <strong>covered</strong> when at least one <em>approved</em> policy is mapped to it.</p>
+  {% for fw in frameworks %}
+  <h3>{{ fw.framework.name }} — {{ fw.covered }}/{{ fw.total }} ({{ fw.percent }}%)</h3>
+  <p>{{ fw.framework.description }}</p>
+  {% if fw.gaps %}
+  <p><strong>Gaps (no approved policy mapped):</strong></p>
+  <ul>
+    {% for g in fw.gaps %}
+    <li>{{ g.code }} — {{ g.title }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>All controls covered.</p>
+  {% endif %}
+  {% endfor %}
+</section>
+
+{% endblock %}

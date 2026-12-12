@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Exceptions — Security Policy Manager{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>Exception requests</h2>
+  <form method="get" class="row">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for s in statuses %}
+      <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Filter</button>
+  </form>
+  <table>
+    <tr><th>#</th><th>Policy</th><th>Employee</th><th>Risk</th><th>Status</th><th>Requested</th><th>Expires</th><th>Reason</th><th></th></tr>
+    {% for e in exceptions %}
+    <tr>
+      <td>{{ e.id }}</td>
+      <td>{{ e.policy_code }}</td>
+      <td>{{ e.employee_name }}</td>
+      <td>{{ e.risk }}</td>
+      <td>{{ e.status }}</td>
+      <td>{{ e.requested_at }}</td>
+      <td>{{ e.expires_at or "-" }}</td>
+      <td>{{ e.reason }}</td>
+      <td>
+        {% if e.status == "pending" %}
+        <form action="{{ url_for('exception_decide', exception_id=e.id) }}" method="post" class="row">
+          <input name="decided_by" placeholder="Decider" required>
+          <button type="submit" name="decision" value="approved">Approve</button>
+          <button type="submit" name="decision" value="rejected">Reject</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="9">No exception requests.</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="card">
+  <h2>Request an exception</h2>
+  <form method="post">
+    <p><label>Policy
+      <select name="policy_id">
+        {% for p in policies %}<option value="{{ p.id }}">{{ p.code }} — {{ p.title }}</option>{% endfor %}
+      </select></label>
+    <label>Employee
+      <select name="employee_id">
+        {% for e in employees %}<option value="{{ e.id }}">{{ e.name }}</option>{% endfor %}
+      </select></label>
+    <label>Risk
+      <select name="risk">
+        <option value="low">low</option>
+        <option value="medium">medium</option>
+        <option value="high">high</option>
+      </select></label>
+    <label>Expires <input name="expires_at" type="date"></label></p>
+    <p><label>Reason<br><textarea name="reason" rows="3" cols="80" required></textarea></label></p>
+    <button type="submit">Submit request</button>
+  </form>
+</section>
+
+{% endblock %}

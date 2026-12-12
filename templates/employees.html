@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Employees — Security Policy Manager{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>Employees</h2>
+  <table>
+    <tr><th>Name</th><th>Email</th><th>Department</th><th>Role</th><th>Ack</th><th>Status</th><th></th></tr>
+    {% for e in employees %}
+    {% set r = rates.get(e.id) %}
+    <tr>
+      <td>{{ e.name }}</td>
+      <td>{{ e.email }}</td>
+      <td>{{ e.department }}</td>
+      <td>{{ e.role or "-" }}</td>
+      <td>{% if r %}{{ r[0] }}/{{ r[1] }} ({{ r[2] }}%){% else %}-{% endif %}</td>
+      <td>{{ "active" if e.active else "inactive" }}</td>
+      <td>
+        {% if e.active %}
+        <form action="{{ url_for('employee_deactivate', employee_id=e.id) }}" method="post">
+          <button type="submit">Deactivate</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="card">
+  <h2>Add an employee</h2>
+  <form method="post" class="row">
+    <input name="name" placeholder="Full name" required>
+    <input name="email" type="email" placeholder="email" required>
+    <input name="department" placeholder="Department" required>
+    <input name="role" placeholder="Role">
+    <button type="submit">Add employee</button>
+  </form>
+</section>
+
+{% endblock %}

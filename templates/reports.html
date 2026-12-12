@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Reports — Security Policy Manager{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>Reminders</h2>
+  {% if reminders %}
+  <ul>
+    {% for r in reminders %}
+    <li>{{ r }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No reminders.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Downloads</h2>
+  <p>
+    <a class="btn" href="{{ url_for('report_md') }}">Markdown report</a>
+    <a class="btn" href="{{ url_for('report_policies_csv') }}">Policies CSV</a>
+    <a class="btn" href="{{ url_for('report_acks_csv') }}">Acknowledgements CSV</a>
+  </p>
+</section>
+
+<section class="card">
+  <h2>Compliance report (preview)</h2>
+  <pre>{{ report }}</pre>
+</section>
+
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{{ policy.code }} — Security Policy Manager{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>{{ policy.code }} — {{ policy.title }}</h2>
+  <p><strong>Status:</strong> {{ policy.status }} &nbsp;·&nbsp;
+  <strong>Current version:</strong> v{{ policy.current_version }} &nbsp;·&nbsp;
+  <strong>Category:</strong> {{ policy.category }} &nbsp;·&nbsp;
+  <strong>Owner:</strong> {{ policy.owner }} &nbsp;·&nbsp;
+  <strong>Effective:</strong> {{ policy.effective_date or "-" }} &nbsp;·&nbsp;
+  <strong>Review date:</strong> {{ policy.review_date or "-" }}</p>
+  <p><strong>Acknowledged:</strong> {{ ack_done }}/{{ ack_total }} ({{ ack_pct }}%)</p>
+
+  <form action="{{ url_for('policy_status', policy_id=policy.id) }}" method="post" class="row">
+    <select name="status">
+      <option value="draft">draft</option>
+      <option value="review">review</option>
+      <option value="approved">approved</option>
+      <option value="retired">retired</option>
+    </select>
+    <button type="submit">Change status</button>
+  </form>
+  <form action="{{ url_for('policy_delete', policy_id=policy.id) }}" method="post"
+        onsubmit="return confirm('Delete this policy and all its versions, acknowledgements and exceptions?')">
+    <button type="submit">Delete policy</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Versions</h2>
+  <table>
+    <tr><th>Version</th><th>Status</th><th>Approved by</th><th>Approved at</th><th></th></tr>
+    {% for v in versions %}
+    <tr>
+      <td>v{{ v.version }}</td>
+      <td>{{ v.status }}</td>
+      <td>{{ v.approved_by or "-" }}</td>
+      <td>{{ v.approved_at or "-" }}</td>
+      <td>
+        {% if v.status != "approved" %}
+        <form action="{{ url_for('policy_approve', policy_id=policy.id) }}" method="post" class="row">
+          <input type="hidden" name="version" value="{{ v.version }}">
+          <input name="approved_by" placeholder="Approver name" required>
+          <input name="due_date" type="date" title="Acknowledgement due date">
+          <button type="submit">Approve v{{ v.version }}</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    <tr><td colspan="5"><pre>{{ v.content }}</pre></td></tr>
+    {% endfor %}
+  </table>
+  <h3>New draft version</h3>
+  <form action="{{ url_for('policy_new_version', policy_id=policy.id) }}" method="post">
+    <p><textarea name="content" rows="6" cols="80" required placeholder="Updated policy text..."></textarea></p>
+    <button type="submit">Create new version</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Compliance mapping</h2>
+  <ul>
+    {% for c in controls %}
+    <li>{{ c.framework_name }} {{ c.code }} — {{ c.title }}
+      <form action="{{ url_for('policy_unmap', policy_id=policy.id) }}" method="post" style="display:inline">
+        <input type="hidden" name="control_id" value="{{ c.id }}">
+        <button type="submit">Remove</button>
+      </form>
+    </li>
+    {% else %}
+    <li>No controls mapped yet.</li>
+    {% endfor %}
+  </ul>
+  <form action="{{ url_for('policy_map', policy_id=policy.id) }}" method="post" class="row">
+    <select name="control_id">
+      {% for c in all_controls %}
+      <option value="{{ c.id }}">{{ c.framework_name }} {{ c.code }} — {{ c.title }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Map control</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Acknowledgements — current version (v{{ policy.current_version }})</h2>
+  <table>
+    <tr><th>Employee</th><th>Status</th><th>Due</th><th>Acknowledged at</th></tr>
+    {% for a in acks %}
+    <tr>
+      <td>{{ a.employee_name }}</td>
+      <td>{{ a.status }}</td>
+      <td>{{ a.due_date or "-" }}</td>
+      <td>{{ a.acknowledged_at or "-" }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">No assignments yet — approve a version to assign it.</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="card">
+  <h2>Exceptions for this policy</h2>
+  <ul>
+    {% for e in exceptions %}
+    <li>#{{ e.id }} {{ e.employee_name }} — {{ e.risk }} / {{ e.status }}: {{ e.reason }}</li>
+    {% else %}
+    <li>None.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% endblock %}
